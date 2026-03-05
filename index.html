@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pentland AI Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #EEECEA;
+  --surface: #E5E3E0;
+  --border: #CCCAC7;
+  --border-light: #D8D6D3;
+  --text: #141412;
+  --muted: #7A7875;
+  --green: #E8450A;
+  --green-dark: #CC3A07;
+  --green-dim: rgba(232,69,10,0.10);
+  --radius: 4px;
+}
+html, body { height: 100%; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── HEADER ── */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-light);
+  padding: 0 40px;
+}
+.site-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+}
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.site-logo-mark {
+  width: 28px;
+  height: 28px;
+  background: var(--green);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.site-logo-mark svg { display: block; }
+.site-logo-name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+}
+.site-logo-name span { color: var(--muted); font-weight: 400; }
+.header-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── PAGE WRAPPER ── */
+.page { max-width: 1100px; margin: 0 auto; padding: 48px 40px 80px; }
+
+/* ── PAGE HEADING ── */
+.page-heading { margin-bottom: 36px; }
+.page-heading-dash { width: 28px; height: 2px; background: var(--green); border-radius: 1px; margin-bottom: 18px; }
+.page-heading h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text);
+}
+.page-heading p {
+  font-size: 0.88rem;
+  color: #4A4845;
+  margin-top: 10px;
+  line-height: 1.6;
+  max-width: 520px;
+}
+.page-heading p a {
+  color: var(--green-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity 0.15s;
+}
+.page-heading p a:hover { opacity: 0.75; }
+
+/* ── TOOLS GRID ── */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 40px;
+}
+.tool-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 20px 18px 18px;
+  cursor: pointer;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.15s, background 0.15s;
+  user-select: none;
+}
+.tool-card:hover:not(.tool-card--soon) { border-color: var(--green); background: var(--green-dim); }
+.tool-card.tool-card--active {
+  border-color: var(--green);
+  background: var(--green-dim);
+}
+.tool-card--active::after {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 10px solid var(--green);
+  z-index: 2;
+}
+.tool-card--soon { opacity: 0.4; cursor: default; pointer-events: none; }
+.tool-card--external { cursor: pointer; }
+.tool-card--external .tool-card-name::after {
+  content: ' ↗';
+  font-size: 0.65rem;
+  opacity: 0.6;
+}
+.tool-card-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--border);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.tool-card--active .tool-card-icon,
+.tool-card:hover:not(.tool-card--soon) .tool-card-icon {
+  background: var(--green);
+  color: #EEECEA;
+}
+.tool-card-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1.3;
+}
+.tool-card--soon .tool-card-name { color: var(--muted); }
+.tool-card-desc {
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.5;
+  flex: 1;
+}
+
+/* ── TOOL PANEL ── */
+.tool-panel {
+  display: none;
+  animation: panelIn 0.25s ease forwards;
+}
+.tool-panel.visible { display: block; }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.tool-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 32px;
+}
+.tool-panel-header h2 {
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.tool-panel-header p {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 6px;
+  max-width: 480px;
+}
+.tool-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 2px;
+  background: var(--green);
+  color: #EEECEA;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  align-self: flex-start;
+  margin-top: 6px;
+  display: inline-block;
+}
+
+/* ── SHARED FORM ELEMENTS ── */
+.section-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  display: block;
+}
+.input-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+  transition: border-color 0.2s;
+}
+.input-card:focus-within { border-color: var(--green); }
+.input-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: block;
+}
+textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: transparent;
+  min-height: 120px;
+}
+textarea::placeholder { color: var(--muted); }
+.input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-light);
+}
+.char-count { font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 22px;
+  background: var(--green);
+  color: #EEECEA;
+  border: none;
+  border-radius: var(--radius);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.btn:hover { background: var(--green-dark); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* ── SYSTEM TABS ── */
+.system-tabs { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+.system-tab {
+  padding: 7px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.system-tab:hover { border-color: var(--green); background: var(--green-dim); }
+.system-tab.active { background: var(--green); border-color: var(--green); color: #EEECEA; font-weight: 700; }
+
+/* ── TIPS ── */
+.tips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 28px; }
+.tip-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.tip-card:hover { border-color: var(--green); background: var(--green-dim); }
+.tip-label { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-dark); margin-bottom: 5px; }
+.tip-text { font-size: 0.82rem; color: var(--text); line-height: 1.4; }
+
+/* ── RESULTS ── */
+.results { display: none; gap: 16px; animation: fadeUp 0.3s ease forwards; }
+.results.visible { display: grid; grid-template-columns: 1fr; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.result-card.enhanced { border-color: var(--green); }
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--surface);
+}
+.result-card.enhanced .result-header { background: var(--green-dim); border-color: rgba(210,255,0,0.2); }
+.result-header-left { display: flex; align-items: center; gap: 8px; }
+.result-tag { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.result-card.enhanced .result-tag { color: var(--text); }
+.badge {
+  font-size: 0.67rem; font-weight: 700; padding: 3px 8px; border-radius: 2px;
+  background: var(--green); color: #EEECEA; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.btn-copy {
+  display: flex; align-items: center; gap: 5px; padding: 4px 10px;
+  border-radius: var(--radius); border: 1px solid var(--border-light); background: transparent;
+  font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 500; color: var(--muted);
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-copy:hover { border-color: var(--green); color: var(--text); }
+.btn-copy.copied { border-color: var(--green); color: var(--green-dark); }
+.result-body {
+  padding: 18px; line-height: 1.7; color: var(--text);
+  min-height: 120px; font-family: 'DM Mono', monospace; font-size: 0.82rem;
+}
+
+/* ── ERROR ── */
+.error-msg { display: none; color: #c0290a; font-size: 0.82rem; padding: 10px 14px; background: #fde8e8; border: 1px solid #f5b8b8; border-radius: var(--radius); margin-bottom: 16px; }
+.error-msg.visible { display: block; }
+
+/* ── SPINNER ── */
+.spinner { width: 15px; height: 15px; border: 2px solid var(--border); border-top-color: var(--green-dark); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading { display: flex; align-items: center; gap: 10px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.88rem; }
+
+/* ── CROPPER ── */
+.cropper-layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+.upload-zone {
+  border: 1px dashed var(--border); border-radius: var(--radius); background: var(--surface);
+  padding: 48px 24px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; margin-bottom: 24px;
+}
+.upload-zone:hover { border-color: var(--green); background: var(--green-dim); }
+.upload-zone.has-image { display: none; }
+.upload-icon { color: var(--muted); margin-bottom: 12px; }
+.upload-title { font-size: 0.92rem; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.upload-sub { font-size: 0.8rem; color: var(--muted); }
+.canvas-wrap { display: none; flex-direction: column; gap: 12px; }
+.canvas-wrap.visible { display: flex; }
+.canvas-container { position: relative; background: #D0CEC9; border-radius: var(--radius); overflow: hidden; cursor: move; user-select: none; }
+#cropCanvas { display: block; width: 100%; height: auto; }
+.controls-panel { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius); overflow: hidden; }
+.controls-section { padding: 16px 18px; border-bottom: 1px solid var(--border-light); }
+.controls-section:last-child { border-bottom: none; }
+.controls-title { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.size-inputs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 10px; }
+.size-input-wrap { display: flex; flex-direction: column; gap: 4px; }
+.size-input-label { font-size: 0.67rem; color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.size-input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-family: 'DM Mono', monospace; font-size: 0.88rem; color: var(--text); background: var(--surface); outline: none; transition: border-color 0.15s; text-align: center; }
+.size-input:focus { border-color: var(--green); }
+.size-divider { color: var(--muted); font-size: 1rem; text-align: center; padding-top: 16px; }
+.zoom-note { font-size: 0.7rem; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+.zoom-note strong { color: var(--text); font-weight: 600; }
+.zoom-row { display: flex; align-items: center; gap: 10px; }
+.zoom-label { font-size: 0.72rem; color: var(--muted); white-space: nowrap; font-family: 'DM Mono', monospace; min-width: 36px; text-align: right; }
+input[type="range"] { flex: 1; -webkit-appearance: none; height: 2px; background: var(--border); border-radius: 2px; outline: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--green-dark); cursor: pointer; transition: transform 0.1s; }
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.nudge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; max-width: 120px; margin: 0 auto; }
+.nudge-btn { width: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--surface); color: var(--text); cursor: pointer; transition: all 0.12s; }
+.nudge-btn:hover { background: var(--green-dim); border-color: var(--green); }
+.nudge-btn:active { background: var(--green); }
+.nudge-btn.empty { border: none; background: transparent; cursor: default; pointer-events: none; }
+.format-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.format-btn { flex: 1; padding: 7px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); cursor: pointer; transition: all 0.15s; text-align: center; }
+.format-btn:hover { border-color: var(--green); }
+.format-btn.active { background: var(--green); border-color: var(--green); color: #EEECEA; font-weight: 700; }
+.crop-info { font-size: 0.7rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+.change-image { font-size: 0.76rem; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; background: none; border: none; font-family: 'DM Sans', sans-serif; padding: 0; transition: color 0.15s; }
+.change-image:hover { color: var(--text); }
+
+/* ── FOOTER ── */
+.site-footer {
+  border-top: 1px solid var(--border-light);
+  padding: 20px 40px;
+  text-align: center;
+}
+.site-footer-name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+.site-footer-name span { color: var(--text); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .tools-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .site-header { padding: 0 20px; }
+  .site-footer { padding: 0 20px; }
+  .page { padding: 32px 20px 60px; }
+  .tools-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cropper-layout { grid-template-columns: 1fr; }
+  .tips { grid-template-columns: 1fr; }
+  .btn { width: 100%; justify-content: center; }
+  .tool-panel-header h2 { font-size: clamp(1.4rem, 6vw, 2rem); }
+}
+@media (max-width: 600px) {
+  /* Mobile tool cards: compact — icon + name only, horizontal layout */
+  .tools-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tool-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 14px;
+  }
+  .tool-card-desc { display: none; }
+  .tool-card-name { font-size: 0.72rem; }
+  .tool-card--active::after { display: none; }
+  .system-tabs { flex-direction: column; }
+  .tips { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .tools-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="site-logo">
+      <div class="site-logo-mark">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 2h4v4H2zM8 2h4v4H8zM2 8h4v4H2zM8 8h4v4H8z" fill="#EEECEA"/>
+        </svg>
+      </div>
+      <div class="site-logo-name">Pentland <span>/ </span>AI Tools</div>
+    </div>
+    <div class="header-tag">V2.2 — 2026</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="page">
+
+  <!-- PAGE HEADING -->
+  <div class="page-heading">
+    <div class="page-heading-dash"></div>
+    <h1>AI Tools</h1>
+    <p>A collection of AI created or inspired tools for everyday, time consuming or thoroughly tedious tasks.</p>
+  </div>
+
+  <!-- TOOLS GRID -->
+  <div class="tools-grid" id="toolsGrid">
+
+    <!-- Prompt Architect -->
+    <div class="tool-card" id="card-prompt" onclick="openTool('prompt')">
+      <div class="tool-card-icon">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tool-card-name">Prompt Architect</div>
+        <div class="tool-card-desc">Turn rough ideas into precision prompts for GPT Image 1.5 or Gemini.</div>
+      </div>
+    </div>
+
+    <!-- Image Cropper -->
+    <div class="tool-card" id="card-cropper" onclick="openTool('cropper')">
+      <div class="tool-card-icon">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tool-card-name">Image Cropper</div>
+        <div class="tool-card-desc">Upload, set your exact pixel size, drag and zoom to the perfect crop.</div>
+      </div>
+    </div>
+
+    <!-- Project Hub — opens new window -->
+    <div class="tool-card tool-card--external" onclick="window.open('https://project-hubv05.vercel.app/', '_blank')">
+      <div class="tool-card-icon">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tool-card-name">Project Hub</div>
+        <div class="tool-card-desc">End-to-end project tracking from conception to delivery.</div>
+      </div>
+    </div>
+
+    <!-- Coming Soon -->
+    <div class="tool-card tool-card--soon">
+      <div class="tool-card-icon">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="tool-card-name">+ Coming Soon</div>
+        <div class="tool-card-desc">New tool in development.</div>
+      </div>
+    </div>
+
+  </div><!-- /tools-grid -->
+
+  <!-- ───────────────────────────────────────────
+       TOOL PANEL: PROMPT ARCHITECT
+  ─────────────────────────────────────────── -->
+  <div class="tool-panel" id="panel-prompt">
+    <div class="tool-panel-header">
+      <div>
+        <h2>AI Image<br>Prompt Architect</h2>
+        <p>Write a rough idea. We'll rebuild it into a precision prompt, optimised for your chosen AI image system.</p>
+      </div>
+    </div>
+
+    <span class="section-label" style="margin-bottom:10px;">Choose your system</span>
+    <div class="system-tabs" id="systemTabs">
+      <button class="system-tab active" data-system="gpt">GPT IMAGE 1.5</button>
+      <button class="system-tab" data-system="nano">NANO BANANA / GEMINI</button>
+      <button class="system-tab" data-system="both">BOTH</button>
+    </div>
+
+    <span class="section-label" style="margin-bottom:10px;">Try an example</span>
+    <div class="tips">
+      <div class="tip-card" onclick="useExample(this)">
+        <div class="tip-label">Portrait</div>
+        <div class="tip-text">A woman standing in a forest at golden hour</div>
+      </div>
+      <div class="tip-card" onclick="useExample(this)">
+        <div class="tip-label">Product</div>
+        <div class="tip-text">A glass perfume bottle on a marble surface</div>
+      </div>
+      <div class="tip-card" onclick="useExample(this)">
+        <div class="tip-label">Landscape</div>
+        <div class="tip-text">Futuristic city skyline at night with neon lights</div>
+      </div>
+    </div>
+
+    <div class="input-card">
+      <span class="input-label">Your Rough Prompt</span>
+      <textarea id="userPrompt" placeholder="Describe your image idea in plain language… don't overthink it, just tell us what you want to see." maxlength="1000" oninput="updateChar()"></textarea>
+      <div class="input-footer">
+        <span class="char-count"><span id="charCount">0</span>/1000</span>
+        <button class="btn" id="generateBtn" onclick="generatePrompts()">Write My Prompt</button>
+      </div>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="results" id="results">
+      <div class="result-card enhanced" id="enhancedCard">
+        <div class="result-header">
+          <div class="result-header-left">
+            <span class="result-tag" id="enhancedLabel">Enhanced Prompt</span>
+            <span class="badge" id="systemBadge">GPT 1.5</span>
+          </div>
+          <button class="btn-copy" onclick="copyText('enhancedText',this)">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+            Copy
+          </button>
+        </div>
+        <div class="result-body" id="enhancedText"></div>
+      </div>
+      <div class="result-card enhanced" id="enhancedCard2" style="display:none;">
+        <div class="result-header">
+          <div class="result-header-left">
+            <span class="result-tag">Nano Banana / Gemini Prompt</span>
+            <span class="badge">Nano Banana</span>
+          </div>
+          <button class="btn-copy" onclick="copyText('enhancedText2',this)">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+            Copy
+          </button>
+        </div>
+        <div class="result-body" id="enhancedText2"></div>
+      </div>
+    </div>
+  </div><!-- /panel-prompt -->
+
+  <!-- ───────────────────────────────────────────
+       TOOL PANEL: IMAGE CROPPER
+  ─────────────────────────────────────────── -->
+  <div class="tool-panel" id="panel-cropper">
+    <div class="tool-panel-header">
+      <div>
+        <h2>Image<br>Cropper</h2>
+        <p>Upload an image, set your target size in pixels, then drag and zoom to get the perfect crop.</p>
+      </div>
+    </div>
+
+    <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+      <div class="upload-icon">
+        <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+      </div>
+      <div class="upload-title">Drop an image here or click to browse</div>
+      <div class="upload-sub">JPG, PNG, WEBP supported</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="loadImage(event)"/>
+
+    <div class="cropper-layout">
+      <div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas-container" id="canvasContainer">
+            <canvas id="cropCanvas"></canvas>
+            <canvas id="overlayCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;"></canvas>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+            <span class="crop-info" id="cropInfo">Set a size and click Apply to begin</span>
+            <button class="change-image" onclick="resetCropper()">Change image</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-panel" id="controlsPanel" style="display:none;">
+        <div class="controls-section">
+          <div class="controls-title">Crop Size (px)</div>
+          <div class="size-inputs">
+            <div class="size-input-wrap"><span class="size-input-label">Width</span><input type="number" class="size-input" id="cropW" placeholder="1080" min="1"/></div>
+            <div class="size-divider">×</div>
+            <div class="size-input-wrap"><span class="size-input-label">Height</span><input type="number" class="size-input" id="cropH" placeholder="1080" min="1"/></div>
+          </div>
+          <button class="btn" style="width:100%;justify-content:center;" onclick="applyCropSize()">Apply Size</button>
+        </div>
+        <div class="controls-section">
+          <div class="controls-title">Zoom</div>
+          <p class="zoom-note"><strong>Note:</strong> Zooming or enlarging may result in loss of quality — always check your downloaded file before use.</p>
+          <div class="zoom-row">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" color="var(--muted)"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM13.5 10.5h-6"/></svg>
+            <input type="range" id="zoomSlider" min="10" max="300" value="100" oninput="updateZoom()"/>
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" color="var(--muted)"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6"/></svg>
+            <span class="zoom-label" id="zoomVal">100%</span>
+          </div>
+        </div>
+        <div class="controls-section">
+          <div class="controls-title">Nudge Position</div>
+          <div class="nudge-grid">
+            <div class="nudge-btn empty"></div>
+            <button class="nudge-btn" onclick="nudge(0,-10)"><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg></button>
+            <div class="nudge-btn empty"></div>
+            <button class="nudge-btn" onclick="nudge(-10,0)"><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg></button>
+            <div class="nudge-btn empty"></div>
+            <button class="nudge-btn" onclick="nudge(10,0)"><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></button>
+            <div class="nudge-btn empty"></div>
+            <button class="nudge-btn" onclick="nudge(0,10)"><svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg></button>
+            <div class="nudge-btn empty"></div>
+          </div>
+        </div>
+        <div class="controls-section">
+          <div class="controls-title">Download Format</div>
+          <div class="format-row">
+            <button class="format-btn active" id="fmt-jpg" onclick="setFormat('jpg')">JPG</button>
+            <button class="format-btn" id="fmt-png" onclick="setFormat('png')">PNG</button>
+          </div>
+          <button class="btn" style="width:100%;justify-content:center;" onclick="downloadCrop()">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            Download Crop
+          </button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /panel-cropper -->
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="site-footer-name"><span>Pentland</span> / AI Tools</div>
+</footer>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+
+/* ── PANEL SWITCHING ── */
+function openTool(id) {
+  const cards = document.querySelectorAll('.tool-card');
+  cards.forEach(c => c.classList.remove('tool-card--active'));
+  document.getElementById('card-' + id).classList.add('tool-card--active');
+
+  const panels = document.querySelectorAll('.tool-panel');
+  panels.forEach(p => p.classList.remove('visible'));
+  const panel = document.getElementById('panel-' + id);
+  panel.classList.add('visible');
+
+  // Slight delay so panel is rendered before we measure, then scroll grid to just below header
+  setTimeout(() => {
+    const headerH = document.querySelector('.site-header').offsetHeight;
+    const gridTop = document.getElementById('toolsGrid').getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: gridTop - headerH - 16, behavior: 'smooth' });
+  }, 30);
+}
+
+function closeAllPanels() {
+  document.querySelectorAll('.tool-card').forEach(c => c.classList.remove('tool-card--active'));
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('visible'));
+}
+
+
+/* ── PROMPT ARCHITECT ── */
+let selectedSystem = 'gpt';
+
+document.querySelectorAll('.system-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.system-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedSystem = btn.dataset.system;
+  });
+});
+
+function updateChar() {
+  document.getElementById('charCount').textContent = document.getElementById('userPrompt').value.length;
+}
+
+function useExample(el) {
+  document.getElementById('userPrompt').value = el.querySelector('.tip-text').textContent;
+  updateChar();
+  document.getElementById('userPrompt').focus();
+}
+
+function copyText(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = '<svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg> Copied!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg> Copy';
+    }, 2200);
+  });
+}
+
+const systemKnowledge = {
+  gpt: `You are an expert at writing prompts for GPT Image 1.5. Lead with subject, specify style, lighting, camera/lens, mood, colour palette, composition. Append quality boosters: highly detailed, sharp focus, 8K. Return ONLY the rewritten prompt, no preamble.`,
+  nano: `You are an expert at writing prompts for Gemini Nano Banana (Imagen 3). Use EXACTLY this format: "A photorealistic [shot type] of [subject], [action or expression], set in [environment]. The scene is illuminated by [lighting description], creating a [mood] atmosphere. Captured with a [camera/lens details], emphasizing [key textures and details]. The image should be in a [aspect ratio] format." Return ONLY the completed sentence.`
+};
+
+async function callClaude(sys, prompt) {
+  const r = await fetch('/api/prompt', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: sys, messages: [{ role: 'user', content: prompt }] })
+  });
+  const d = await r.json();
+  if (d.error) throw new Error(d.error.message);
+  return d.content[0].text;
+}
+
+async function generatePrompts() {
+  const raw = document.getElementById('userPrompt').value.trim();
+  if (!raw) return;
+  const btn = document.getElementById('generateBtn');
+  const results = document.getElementById('results');
+  const error = document.getElementById('errorMsg');
+  const card2 = document.getElementById('enhancedCard2');
+  error.classList.remove('visible');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Writing…';
+  results.classList.add('visible');
+  if (selectedSystem === 'both') {
+    document.getElementById('enhancedLabel').textContent = 'GPT Image 1.5 Prompt';
+    document.getElementById('systemBadge').textContent = 'GPT 1.5';
+    card2.style.display = 'block';
+  } else {
+    document.getElementById('enhancedLabel').textContent = selectedSystem === 'gpt' ? 'GPT Image 1.5 Prompt' : 'Nano Banana / Gemini Prompt';
+    document.getElementById('systemBadge').textContent = selectedSystem === 'gpt' ? 'GPT 1.5' : 'Nano Banana';
+    card2.style.display = 'none';
+  }
+  document.getElementById('enhancedText').innerHTML = '<div class="loading"><div class="spinner"></div> Rebuilding your prompt…</div>';
+  if (selectedSystem === 'both') document.getElementById('enhancedText2').innerHTML = '<div class="loading"><div class="spinner"></div> Rebuilding your prompt…</div>';
+  try {
+    if (selectedSystem === 'gpt') {
+      document.getElementById('enhancedText').textContent = await callClaude(systemKnowledge.gpt, raw);
+    } else if (selectedSystem === 'nano') {
+      document.getElementById('enhancedText').textContent = await callClaude(systemKnowledge.nano, raw);
+    } else {
+      const [g, n] = await Promise.all([callClaude(systemKnowledge.gpt, raw), callClaude(systemKnowledge.nano, raw)]);
+      document.getElementById('enhancedText').textContent = g;
+      document.getElementById('enhancedText2').textContent = n;
+    }
+  } catch (err) {
+    error.textContent = 'Something went wrong: ' + err.message;
+    error.classList.add('visible');
+    document.getElementById('enhancedText').textContent = '';
+  }
+  btn.disabled = false;
+  btn.innerHTML = 'Write My Prompt';
+}
+
+document.getElementById('userPrompt').addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') generatePrompts();
+});
+
+
+/* ── IMAGE CROPPER ── */
+let sourceImage = null, cropW = 0, cropH = 0, imgX = 0, imgY = 0, scale = 1;
+let isDragging = false, dragStartX, dragStartY, dragStartImgX, dragStartImgY;
+let downloadFormat = 'jpg', cropReady = false;
+
+const cropCanvas = document.getElementById('cropCanvas');
+const ctx = cropCanvas.getContext('2d');
+const overlayCanvas = document.getElementById('overlayCanvas');
+const octx = overlayCanvas.getContext('2d');
+
+function loadImage(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      sourceImage = img;
+      document.getElementById('uploadZone').classList.add('has-image');
+      document.getElementById('canvasWrap').classList.add('visible');
+      document.getElementById('controlsPanel').style.display = 'block';
+      setupCanvas();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function setupCanvas() {
+  const maxW = document.getElementById('canvasContainer').offsetWidth || 600;
+  const ratio = sourceImage.height / sourceImage.width;
+  cropCanvas.width = maxW; cropCanvas.height = maxW * ratio;
+  overlayCanvas.width = maxW; overlayCanvas.height = maxW * ratio;
+  scale = maxW / sourceImage.width; imgX = 0; imgY = 0; cropReady = false;
+  document.getElementById('zoomSlider').value = 100;
+  document.getElementById('zoomVal').textContent = '100%';
+  drawCanvas();
+  document.getElementById('cropInfo').textContent = 'Set a size and click Apply to begin';
+}
+
+function applyCropSize() {
+  const w = parseInt(document.getElementById('cropW').value);
+  const h = parseInt(document.getElementById('cropH').value);
+  if (!w || !h || w < 1 || h < 1) { alert('Please enter a valid width and height.'); return; }
+  cropW = w; cropH = h;
+  const maxW = Math.min(document.getElementById('canvasContainer').offsetWidth || 600, 700);
+  const ar = cropH / cropW;
+  cropCanvas.width = maxW; cropCanvas.height = Math.round(maxW * ar);
+  overlayCanvas.width = cropCanvas.width; overlayCanvas.height = cropCanvas.height;
+  const scaleX = cropCanvas.width / sourceImage.width, scaleY = cropCanvas.height / sourceImage.height;
+  scale = Math.max(scaleX, scaleY);
+  imgX = (cropCanvas.width - sourceImage.width * scale) / 2;
+  imgY = (cropCanvas.height - sourceImage.height * scale) / 2;
+  document.getElementById('zoomSlider').value = 100;
+  document.getElementById('zoomVal').textContent = '100%';
+  cropReady = true; drawCanvas();
+  document.getElementById('cropInfo').textContent = `${cropW} × ${cropH}px — drag to reposition`;
+}
+
+function drawCanvas() {
+  ctx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+  ctx.fillStyle = '#D0CEC9'; ctx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
+  if (sourceImage) ctx.drawImage(sourceImage, imgX, imgY, sourceImage.width * scale, sourceImage.height * scale);
+  drawOverlay();
+}
+
+function drawOverlay() {
+  octx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height); if (!cropReady) return;
+  octx.strokeStyle = 'rgba(255,255,255,0.5)'; octx.lineWidth = 1.5;
+  octx.strokeRect(1, 1, overlayCanvas.width - 2, overlayCanvas.height - 2);
+  octx.strokeStyle = 'rgba(255,255,255,0.15)'; octx.lineWidth = 1;
+  const w = overlayCanvas.width, h = overlayCanvas.height;
+  octx.beginPath();
+  octx.moveTo(w/3, 0); octx.lineTo(w/3, h);
+  octx.moveTo(2*w/3, 0); octx.lineTo(2*w/3, h);
+  octx.moveTo(0, h/3); octx.lineTo(w, h/3);
+  octx.moveTo(0, 2*h/3); octx.lineTo(w, 2*h/3);
+  octx.stroke();
+}
+
+function updateZoom() {
+  if (!sourceImage) return;
+  const zp = parseInt(document.getElementById('zoomSlider').value);
+  document.getElementById('zoomVal').textContent = zp + '%';
+  const cx = cropCanvas.width / 2, cy = cropCanvas.height / 2;
+  const base = cropReady
+    ? Math.max(cropCanvas.width / sourceImage.width, cropCanvas.height / sourceImage.height)
+    : cropCanvas.width / sourceImage.width;
+  const ns = base * (zp / 100), sr = ns / scale;
+  imgX = cx - (cx - imgX) * sr; imgY = cy - (cy - imgY) * sr; scale = ns; drawCanvas();
+}
+
+function nudge(dx, dy) { imgX += dx; imgY += dy; drawCanvas(); }
+
+const container = document.getElementById('canvasContainer');
+container.addEventListener('mousedown', e => { isDragging = true; dragStartX = e.clientX; dragStartY = e.clientY; dragStartImgX = imgX; dragStartImgY = imgY; container.style.cursor = 'grabbing'; });
+window.addEventListener('mousemove', e => { if (!isDragging) return; imgX = dragStartImgX + (e.clientX - dragStartX); imgY = dragStartImgY + (e.clientY - dragStartY); drawCanvas(); });
+window.addEventListener('mouseup', () => { isDragging = false; container.style.cursor = 'move'; });
+container.addEventListener('touchstart', e => { const t = e.touches[0]; isDragging = true; dragStartX = t.clientX; dragStartY = t.clientY; dragStartImgX = imgX; dragStartImgY = imgY; }, { passive: true });
+window.addEventListener('touchmove', e => { if (!isDragging) return; const t = e.touches[0]; imgX = dragStartImgX + (t.clientX - dragStartX); imgY = dragStartImgY + (t.clientY - dragStartY); drawCanvas(); }, { passive: true });
+window.addEventListener('touchend', () => { isDragging = false; });
+
+function setFormat(fmt) {
+  downloadFormat = fmt;
+  document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('fmt-' + fmt).classList.add('active');
+}
+
+function downloadCrop() {
+  if (!sourceImage) return;
+  if (!cropReady || !cropW || !cropH) { alert('Please set a crop size first.'); return; }
+  const oc = document.createElement('canvas'); oc.width = cropW; oc.height = cropH;
+  const ot = oc.getContext('2d');
+  const s2o = cropW / cropCanvas.width;
+  ot.drawImage(sourceImage, imgX * s2o, imgY * s2o, sourceImage.width * scale * s2o, sourceImage.height * scale * s2o);
+  const mime = downloadFormat === 'png' ? 'image/png' : 'image/jpeg';
+  const q = downloadFormat === 'jpg' ? 0.95 : undefined;
+  const a = document.createElement('a'); a.href = oc.toDataURL(mime, q);
+  a.download = `crop-${cropW}x${cropH}.${downloadFormat}`; a.click();
+}
+
+function resetCropper() {
+  sourceImage = null; cropW = 0; cropH = 0; imgX = 0; imgY = 0; scale = 1; cropReady = false;
+  document.getElementById('uploadZone').classList.remove('has-image');
+  document.getElementById('canvasWrap').classList.remove('visible');
+  document.getElementById('controlsPanel').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('cropW').value = ''; document.getElementById('cropH').value = '';
+}
+
+const uploadZone = document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.style.borderColor = 'var(--green)'; });
+uploadZone.addEventListener('dragleave', () => { uploadZone.style.borderColor = ''; });
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.style.borderColor = '';
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) { loadImage({ target: { files: [file] } }); }
+});
+
+</script>
+</body>
+</html>
