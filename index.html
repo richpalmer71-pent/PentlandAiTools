@@ -442,6 +442,45 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 }
 .site-footer-name span { color: var(--text); }
 
+/* ── COPY TRANSLATOR ── */
+.formality-tabs { display: flex; gap: 10px; margin-bottom: 28px; }
+.formality-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+}
+.formality-tab:hover { border-color: var(--green); background: var(--green-dim); color: var(--text); }
+.formality-tab.active { background: var(--green); border-color: var(--green); color: #EEECEA; }
+.formality-hint {
+  font-size: 0.68rem;
+  font-family: 'DM Mono', monospace;
+  font-weight: 400;
+  opacity: 0.75;
+  letter-spacing: 0.04em;
+}
+.formality-tab.active .formality-hint { opacity: 0.85; }
+.translator-results {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  animation: fadeUp 0.3s ease forwards;
+}
+.translator-results.visible { display: grid; }
+.lang-flag { font-size: 1rem; line-height: 1; }
+
 /* ── RESPONSIVE ── */
 @media (max-width: 900px) {
   .tools-grid { grid-template-columns: repeat(2, 1fr); }
@@ -455,6 +494,8 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
   .tips { grid-template-columns: 1fr; }
   .btn { width: 100%; justify-content: center; }
   .tool-panel-header h2 { font-size: clamp(1.4rem, 6vw, 2rem); }
+  .translator-results { grid-template-columns: 1fr; }
+  .formality-tabs { flex-direction: column; }
 }
 @media (max-width: 600px) {
   /* Mobile tool cards: compact — icon + name only, horizontal layout */
@@ -545,16 +586,16 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
       </div>
     </div>
 
-    <!-- Coming Soon -->
-    <div class="tool-card tool-card--soon">
+    <!-- Copy Translator -->
+    <div class="tool-card" id="card-translator" onclick="openTool('translator')">
       <div class="tool-card-icon">
         <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802"/>
         </svg>
       </div>
       <div>
-        <div class="tool-card-name">+ Coming Soon</div>
-        <div class="tool-card-desc">New tool in development.</div>
+        <div class="tool-card-name">Copy Translator</div>
+        <div class="tool-card-desc">Translate marketing copy into German and French simultaneously.</div>
       </div>
     </div>
 
@@ -718,6 +759,80 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
     </div>
   </div><!-- /panel-cropper -->
 
+  <!-- ───────────────────────────────────────────
+       TOOL PANEL: COPY TRANSLATOR
+  ─────────────────────────────────────────── -->
+  <div class="tool-panel" id="panel-translator">
+    <div class="tool-panel-header">
+      <div>
+        <h2>Copy<br>Translator</h2>
+        <p>Paste your English marketing copy and get German and French translations instantly — with a formal or informal tone.</p>
+      </div>
+    </div>
+
+    <!-- Formality Toggle -->
+    <span class="section-label" style="margin-bottom:10px;">Tone & formality</span>
+    <div class="formality-tabs" id="formalityTabs">
+      <button class="formality-tab active" data-formality="formal">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z"/></svg>
+        Formal
+        <span class="formality-hint">Sie / Vous</span>
+      </button>
+      <button class="formality-tab" data-formality="informal">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z"/></svg>
+        Informal
+        <span class="formality-hint">du / tu</span>
+      </button>
+    </div>
+
+    <!-- Input -->
+    <div class="input-card">
+      <span class="input-label">English Copy</span>
+      <textarea id="translatorInput" placeholder="Paste your marketing headline or body copy here… keep it in English and we'll handle the rest." maxlength="2000" oninput="updateTranslatorChar()"></textarea>
+      <div class="input-footer">
+        <span class="char-count"><span id="translatorCharCount">0</span>/2000</span>
+        <button class="btn" id="translateBtn" onclick="runTranslation()">Translate Now</button>
+      </div>
+    </div>
+
+    <div class="error-msg" id="translatorError"></div>
+
+    <!-- Results — side by side -->
+    <div class="translator-results" id="translatorResults">
+
+      <div class="result-card enhanced" id="deCard">
+        <div class="result-header">
+          <div class="result-header-left">
+            <span class="lang-flag">🇩🇪</span>
+            <span class="result-tag">German</span>
+            <span class="badge" id="deBadge">Formal</span>
+          </div>
+          <button class="btn-copy" onclick="copyText('deText', this)">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+            Copy
+          </button>
+        </div>
+        <div class="result-body" id="deText"></div>
+      </div>
+
+      <div class="result-card enhanced" id="frCard">
+        <div class="result-header">
+          <div class="result-header-left">
+            <span class="lang-flag">🇫🇷</span>
+            <span class="result-tag">French</span>
+            <span class="badge" id="frBadge">Formal</span>
+          </div>
+          <button class="btn-copy" onclick="copyText('frText', this)">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+            Copy
+          </button>
+        </div>
+        <div class="result-body" id="frText"></div>
+      </div>
+
+    </div><!-- /translator-results -->
+  </div><!-- /panel-translator -->
+
 </main>
 
 <!-- FOOTER -->
@@ -846,6 +961,75 @@ async function generatePrompts() {
 
 document.getElementById('userPrompt').addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') generatePrompts();
+});
+
+
+/* ── COPY TRANSLATOR ── */
+let selectedFormality = 'formal';
+
+document.querySelectorAll('.formality-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.formality-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedFormality = btn.dataset.formality;
+  });
+});
+
+function updateTranslatorChar() {
+  document.getElementById('translatorCharCount').textContent = document.getElementById('translatorInput').value.length;
+}
+
+async function runTranslation() {
+  const text = document.getElementById('translatorInput').value.trim();
+  if (!text) return;
+
+  const btn = document.getElementById('translateBtn');
+  const error = document.getElementById('translatorError');
+  const results = document.getElementById('translatorResults');
+  const formalityLabel = selectedFormality === 'formal' ? 'Formal' : 'Informal';
+
+  error.classList.remove('visible');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Translating…';
+  results.classList.add('visible');
+
+  document.getElementById('deBadge').textContent = formalityLabel;
+  document.getElementById('frBadge').textContent = formalityLabel;
+
+  document.getElementById('deText').innerHTML = '<div class="loading"><div class="spinner"></div> Translating to German…</div>';
+  document.getElementById('frText').innerHTML = '<div class="loading"><div class="spinner"></div> Translating to French…</div>';
+
+  const formalityInstruction = selectedFormality === 'formal'
+    ? 'Use formal address forms throughout (Sie in German, Vous in French).'
+    : 'Use informal address forms throughout (du in German, tu in French).';
+
+  const deSystem = `You are an expert marketing copywriter and German translator. Translate the following English marketing copy into natural, compelling German that sounds like it was written by a native German speaker. ${formalityInstruction} Preserve the tone, style, energy and intent of the original. Return ONLY the translated text, no explanations or preamble.`;
+
+  const frSystem = `You are an expert marketing copywriter and French translator. Translate the following English marketing copy into natural, compelling French that sounds like it was written by a native French speaker. ${formalityInstruction} Preserve the tone, style, energy and intent of the original. Return ONLY the translated text, no explanations or preamble.`;
+
+  try {
+    const [de, fr] = await Promise.all([
+      callClaude(deSystem, text),
+      callClaude(frSystem, text)
+    ]);
+    document.getElementById('deText').textContent = de;
+    document.getElementById('frText').textContent = fr;
+  } catch (err) {
+    error.textContent = 'Something went wrong: ' + err.message;
+    error.classList.add('visible');
+    document.getElementById('deText').textContent = '';
+    document.getElementById('frText').textContent = '';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Translate Now';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ta = document.getElementById('translatorInput');
+  if (ta) ta.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') runTranslation();
+  });
 });
 
 

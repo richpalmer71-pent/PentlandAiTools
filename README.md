@@ -1,4 +1,4 @@
-# Pentland AI Tools — v2.2
+# Pentland AI Tools — v2.3
 
 A collection of AI created or inspired tools for everyday, time consuming or thoroughly tedious tasks.
 
@@ -10,7 +10,7 @@ A collection of AI created or inspired tools for everyday, time consuming or tho
 pentland-ai-tools/
 ├── index.html          ← Main single-page site
 ├── api/
-│   └── prompt.js       ← Serverless function (powers Prompt Architect)
+│   └── prompt.js       ← Serverless function (powers Prompt Architect & Copy Translator)
 ├── vercel.json         ← Routing config for Vercel
 ├── package.json
 └── README.md
@@ -26,7 +26,7 @@ Create a new repository on GitHub, then push these files:
 ```bash
 git init
 git add .
-git commit -m "Pentland AI Tools v2.2"
+git commit -m "Pentland AI Tools v2.3"
 git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
 git push -u origin main
 ```
@@ -38,7 +38,7 @@ git push -u origin main
 - No build command needed — click **Deploy**
 
 ### 3. Add your Anthropic API Key
-The Prompt Architect tool requires your Anthropic API key as an environment variable.
+The Prompt Architect and Copy Translator tools both require your Anthropic API key.
 
 In your Vercel project:
 - Go to **Settings → Environment Variables**
@@ -51,7 +51,7 @@ In your Vercel project:
 
 1. Add a new tool card in the `<!-- TOOLS GRID -->` section of `index.html`
 2. Add a corresponding `<!-- TOOL PANEL -->` section below the grid
-3. If the tool needs an API call, add a new file in the `/api/` folder
+3. If the tool needs an API call, it can reuse the existing `/api/prompt.js` endpoint
 
 ---
 
@@ -62,4 +62,4 @@ In your Vercel project:
 | Prompt Architect | Inline | Live |
 | Image Cropper | Inline | Live |
 | Project Hub | External link | Live |
-| — | — | Coming Soon |
+| Copy Translator | Inline | Live |
