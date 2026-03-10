@@ -907,15 +907,36 @@ const systemKnowledge = {
   nano: `You are an expert at writing prompts for Gemini Nano Banana (Imagen 3). Use EXACTLY this format: "A photorealistic [shot type] of [subject], [action or expression], set in [environment]. The scene is illuminated by [lighting description], creating a [mood] atmosphere. Captured with a [camera/lens details], emphasizing [key textures and details]. The image should be in a [aspect ratio] format." Return ONLY the completed sentence.`
 };
 
+const ANTHROPIC_KEY = 'YOUR_API_KEY_HERE';
+
 async function callClaude(sys, prompt) {
-  const r = await fetch('/api/prompt', {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: sys, messages: [{ role: 'user', content: prompt }] })
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': ANTHROPIC_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: sys,
+      messages: [{ role: 'user', content: prompt }]
+    })
   });
   const d = await r.json();
   if (d.error) throw new Error(d.error.message);
   return d.content[0].text;
+}
+
+/* ── FREE TRANSLATION via MyMemory (no API key needed) ── */
+async function translateText(text, langCode) {
+  const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=en|' + langCode;
+  const r = await fetch(url);
+  const d = await r.json();
+  if (d.responseData && d.responseData.translatedText) return d.responseData.translatedText;
+  throw new Error('Translation failed');
 }
 
 async function generatePrompts() {
@@ -999,18 +1020,10 @@ async function runTranslation() {
   document.getElementById('deText').innerHTML = '<div class="loading"><div class="spinner"></div> Translating to German…</div>';
   document.getElementById('frText').innerHTML = '<div class="loading"><div class="spinner"></div> Translating to French…</div>';
 
-  const formalityInstruction = selectedFormality === 'formal'
-    ? 'Use formal address forms throughout (Sie in German, Vous in French).'
-    : 'Use informal address forms throughout (du in German, tu in French).';
-
-  const deSystem = `You are an expert marketing copywriter and German translator. Translate the following English marketing copy into natural, compelling German that sounds like it was written by a native German speaker. ${formalityInstruction} Preserve the tone, style, energy and intent of the original. Return ONLY the translated text, no explanations or preamble.`;
-
-  const frSystem = `You are an expert marketing copywriter and French translator. Translate the following English marketing copy into natural, compelling French that sounds like it was written by a native French speaker. ${formalityInstruction} Preserve the tone, style, energy and intent of the original. Return ONLY the translated text, no explanations or preamble.`;
-
   try {
     const [de, fr] = await Promise.all([
-      callClaude(deSystem, text),
-      callClaude(frSystem, text)
+      translateText(text, 'de'),
+      translateText(text, 'fr')
     ]);
     document.getElementById('deText').textContent = de;
     document.getElementById('frText').textContent = fr;

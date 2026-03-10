@@ -8,58 +8,51 @@ A collection of AI created or inspired tools for everyday, time consuming or tho
 
 ```
 pentland-ai-tools/
-├── index.html          ← Main single-page site
-├── api/
-│   └── prompt.js       ← Serverless function (powers Prompt Architect & Copy Translator)
-├── vercel.json         ← Routing config for Vercel
+├── index.html       ← Full single-page site (all tools)
+├── vercel.json      ← Vercel config
 ├── package.json
 └── README.md
 ```
 
 ---
 
-## Deploying to Vercel via GitHub
+## Before deploying — add your API key
 
-### 1. Push to GitHub
-Create a new repository on GitHub, then push these files:
+Open `index.html` and find this line near the bottom in the `<script>` block:
 
-```bash
-git init
-git add .
-git commit -m "Pentland AI Tools v2.3"
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
-git push -u origin main
+```js
+const ANTHROPIC_KEY = 'YOUR_API_KEY_HERE';
 ```
 
-### 2. Import into Vercel
-- Go to [vercel.com](https://vercel.com) → **Add New Project**
-- Select your GitHub repository
-- Framework Preset: **Other**
-- No build command needed — click **Deploy**
+Replace `YOUR_API_KEY_HERE` with your key from [console.anthropic.com](https://console.anthropic.com).
 
-### 3. Add your Anthropic API Key
-The Prompt Architect and Copy Translator tools both require your Anthropic API key.
-
-In your Vercel project:
-- Go to **Settings → Environment Variables**
-- Add: `ANTHROPIC_API_KEY` → your key from [console.anthropic.com](https://console.anthropic.com)
-- **Redeploy** the project for the variable to take effect
+> **Tip:** Set a monthly spend limit on your key in the Anthropic console — the key will be visible in the page source.
 
 ---
 
-## Adding New Tools
+## Deploy to Vercel via GitHub
 
-1. Add a new tool card in the `<!-- TOOLS GRID -->` section of `index.html`
-2. Add a corresponding `<!-- TOOL PANEL -->` section below the grid
-3. If the tool needs an API call, it can reuse the existing `/api/prompt.js` endpoint
+```bash
+git add .
+git commit -m "Pentland AI Tools v2.3"
+git push
+```
+
+Then in Vercel:
+- **Framework Preset:** Other
+- **Build Command:** *(leave blank)*
+- **Output Directory:** *(leave blank)*
+- Click **Deploy**
+
+No environment variables needed — the API key lives directly in the HTML.
 
 ---
 
 ## Tools
 
-| Tool | Type | Status |
-|------|------|--------|
-| Prompt Architect | Inline | Live |
-| Image Cropper | Inline | Live |
-| Project Hub | External link | Live |
-| Copy Translator | Inline | Live |
+| Tool | Status |
+|------|--------|
+| Prompt Architect | Live |
+| Image Cropper | Live |
+| Project Hub | Live (external) |
+| Copy Translator | Live |
