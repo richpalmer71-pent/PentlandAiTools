@@ -902,34 +902,6 @@ function copyText(id, btn) {
   });
 }
 
-const systemKnowledge = {
-  gpt: `You are an expert at writing prompts for GPT Image 1.5. Lead with subject, specify style, lighting, camera/lens, mood, colour palette, composition. Append quality boosters: highly detailed, sharp focus, 8K. Return ONLY the rewritten prompt, no preamble.`,
-  nano: `You are an expert at writing prompts for Gemini Nano Banana (Imagen 3). Use EXACTLY this format: "A photorealistic [shot type] of [subject], [action or expression], set in [environment]. The scene is illuminated by [lighting description], creating a [mood] atmosphere. Captured with a [camera/lens details], emphasizing [key textures and details]. The image should be in a [aspect ratio] format." Return ONLY the completed sentence.`
-};
-
-const ANTHROPIC_KEY = 'YOUR_API_KEY_HERE';
-
-async function callClaude(sys, prompt) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': ANTHROPIC_KEY,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
-    },
-    body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 1000,
-      system: sys,
-      messages: [{ role: 'user', content: prompt }]
-    })
-  });
-  const d = await r.json();
-  if (d.error) throw new Error(d.error.message);
-  return d.content[0].text;
-}
-
 /* ── FREE TRANSLATION via MyMemory (no API key needed) ── */
 async function translateText(text, langCode) {
   const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=en|' + langCode;
@@ -939,7 +911,125 @@ async function translateText(text, langCode) {
   throw new Error('Translation failed');
 }
 
-async function generatePrompts() {
+/* ═══════════════════════════════════════════════════════
+   PROMPT ARCHITECT — Smart Template Engine
+   No API key needed. Pure JS pattern matching + rebuild.
+   ═══════════════════════════════════════════════════════ */
+function buildPrompt(raw, system) {
+  const t = raw.toLowerCase();
+
+  const subjectType =
+    /\b(woman|man|girl|boy|person|people|figure|model|face|portrait|character|child|elderly|warrior|knight|astronaut|scientist|chef|dancer|athlete)\b/.test(t) ? 'person' :
+    /\b(cat|dog|wolf|fox|bird|eagle|lion|tiger|bear|horse|dragon|creature|animal|beast|deer|rabbit|owl)\b/.test(t) ? 'animal' :
+    /\b(mountain|forest|ocean|beach|desert|valley|lake|river|waterfall|cliff|glacier|jungle|landscape|countryside|field|meadow)\b/.test(t) ? 'landscape' :
+    /\b(city|street|building|architecture|skyline|bridge|tower|cathedral|ruin|castle|house|interior|room|alley|market)\b/.test(t) ? 'architecture' :
+    /\b(food|dish|meal|coffee|drink|fruit|cake|table|still life|flower|plant|object|product)\b/.test(t) ? 'object' : 'scene';
+
+  const shotType =
+    /\b(close.?up|macro|extreme close)\b/.test(t) ? 'close-up shot' :
+    /\b(wide|establishing|panoramic|sweeping)\b/.test(t) ? 'wide-angle shot' :
+    /\b(aerial|drone|bird.?s.?eye|overhead|top.?down)\b/.test(t) ? 'aerial shot' :
+    /\b(portrait|head.?shot)\b/.test(t) ? 'portrait shot' :
+    /\b(full.?body|full body|standing)\b/.test(t) ? 'full-body shot' :
+    /\b(medium|mid.?shot|waist)\b/.test(t) ? 'medium shot' :
+    subjectType === 'landscape' ? 'wide-angle shot' :
+    subjectType === 'person' ? 'portrait shot' : 'medium shot';
+
+  const style =
+    /\b(oil paint|oil painting|painted|painterly)\b/.test(t) ? 'oil painting, classical painterly style' :
+    /\b(watercolou?r|watercolor)\b/.test(t) ? 'soft watercolour illustration' :
+    /\b(sketch|pencil|charcoal|drawing|line art)\b/.test(t) ? 'detailed pencil sketch with fine line work' :
+    /\b(anime|manga|cartoon|illustrated|illustration|digital art|concept art)\b/.test(t) ? 'detailed digital concept art, cinematic illustration' :
+    /\b(cinematic|film|movie|blockbuster|epic)\b/.test(t) ? 'cinematic photography, film still' :
+    /\b(surreal|dreamlike|fantasy|ethereal|magical|otherworldly)\b/.test(t) ? 'surrealist fine art photography, dreamlike quality' :
+    /\b(vintage|retro|nostalgic|film grain|analogue|analog)\b/.test(t) ? 'vintage film photography, grain and warmth' :
+    /\b(minimal|minimalist|clean|simple)\b/.test(t) ? 'minimalist photography, clean composition' :
+    /\b(dark|noir|gothic|gritty)\b/.test(t) ? 'dark cinematic photography, noir aesthetic' :
+    /\b(futuristic|sci.?fi|cyberpunk|neon|holographic)\b/.test(t) ? 'futuristic sci-fi photography, cyberpunk aesthetic' :
+    'photorealistic photography';
+
+  const lighting =
+    /\b(golden hour|sunset|sunrise|dusk|dawn|warm light)\b/.test(t) ? 'warm golden hour sunlight with long shadows' :
+    /\b(blue hour|twilight|evening)\b/.test(t) ? 'cool blue hour ambient light' :
+    /\b(studio|strobe|flash|softbox|ring light)\b/.test(t) ? 'professional studio lighting with soft diffused fill' :
+    /\b(neon|colou?red light|rgb|pink light|purple light|cyan)\b/.test(t) ? 'vibrant neon-coloured artificial lighting' :
+    /\b(candlelight|candle|flame|fire|torchlight)\b/.test(t) ? 'warm flickering candlelight and fire glow' :
+    /\b(moonlight|night|stars|starlit|dark sky)\b/.test(t) ? 'soft moonlight with deep shadows' :
+    /\b(overcast|cloudy|diffused|soft light)\b/.test(t) ? 'soft diffused overcast natural light' :
+    /\b(dramatic|harsh|high.?contrast|chiaroscuro|rembrandt)\b/.test(t) ? 'dramatic high-contrast Rembrandt lighting' :
+    /\b(backlit|silhouette|rim light|halo)\b/.test(t) ? 'strong backlighting with rim-light halo effect' :
+    /\b(volumetric|god ray|sunbeam|ray of light)\b/.test(t) ? 'volumetric sunbeams and atmospheric god rays' :
+    subjectType === 'landscape' ? 'natural directional sunlight with atmospheric depth' :
+    subjectType === 'person' ? 'soft natural window light with gentle fill' :
+    'natural ambient lighting with soft shadows';
+
+  const mood =
+    /\b(melancholy|sad|lonely|somber|sombre|sorrowful|wistful)\b/.test(t) ? 'melancholic and introspective' :
+    /\b(epic|grand|majestic|awe-inspiring|powerful|heroic)\b/.test(t) ? 'epic and awe-inspiring' :
+    /\b(peaceful|calm|serene|tranquil|quiet|still)\b/.test(t) ? 'calm and deeply serene' :
+    /\b(tense|thriller|suspense|dramatic|intense)\b/.test(t) ? 'tense and dramatically intense' :
+    /\b(joyful|happy|bright|cheerful|vibrant|uplifting)\b/.test(t) ? 'joyful and uplifting' :
+    /\b(mysterious|enigmatic|eerie|uncanny|haunting)\b/.test(t) ? 'mysterious and quietly haunting' :
+    /\b(romantic|intimate|tender|gentle)\b/.test(t) ? 'romantic and intimate' :
+    /\b(dark|ominous|foreboding|gloomy|bleak)\b/.test(t) ? 'dark and foreboding' :
+    /\b(futuristic|cold|clinical|sterile)\b/.test(t) ? 'cold and futuristic' :
+    subjectType === 'landscape' ? 'vast and contemplative' :
+    subjectType === 'person' ? 'intimate and emotionally present' :
+    'atmospheric and evocative';
+
+  const palette =
+    /\b(warm|orange|amber|gold|red|rust|brown|earthy)\b/.test(t) ? 'warm amber and earth tones' :
+    /\b(cool|blue|teal|cyan|ice|cold|silver)\b/.test(t) ? 'cool blue and silver tones' :
+    /\b(neon|bright|vivid|vibrant|saturated|colou?rful)\b/.test(t) ? 'vivid saturated neon palette' :
+    /\b(pastel|soft|muted|gentle|pale|delicate)\b/.test(t) ? 'soft muted pastel tones' :
+    /\b(monochrome|black and white|greyscale|grayscale|b&w)\b/.test(t) ? 'monochromatic black and white' :
+    /\b(dark|shadow|deep|noir|black)\b/.test(t) ? 'deep shadow-rich dark tones' :
+    /\b(green|forest|nature|lush|foliage)\b/.test(t) ? 'rich natural greens and earth tones' :
+    /\b(purple|violet|lavender|magenta|pink)\b/.test(t) ? 'purple and violet hues' :
+    'rich natural tones with balanced contrast';
+
+  const camera =
+    /\b(macro|close.?up|detail|texture)\b/.test(t) ? '100mm macro lens, f/2.8, shallow depth of field' :
+    /\b(wide|landscape|panorama|sweeping|vast)\b/.test(t) ? '16mm wide-angle lens, f/11, deep focus' :
+    /\b(portrait|face|headshot)\b/.test(t) ? '85mm portrait lens, f/1.8, creamy bokeh' :
+    /\b(street|documentary|candid|reportage)\b/.test(t) ? '35mm lens, f/5.6, documentary style' :
+    /\b(cinematic|film|movie|anamorphic)\b/.test(t) ? 'anamorphic 50mm lens, cinematic aspect ratio' :
+    /\b(aerial|drone|bird|overhead)\b/.test(t) ? 'drone-mounted wide lens, aerial perspective' :
+    subjectType === 'person' ? '85mm portrait lens, f/2.0, soft background separation' :
+    subjectType === 'landscape' ? '24mm wide-angle lens, f/8, full depth of field' :
+    subjectType === 'animal' ? '200mm telephoto lens, f/4, compressed background' :
+    '50mm prime lens, f/4, natural perspective';
+
+  const env =
+    /\b(studio)\b/.test(t) ? 'a clean professional studio' :
+    /\b(forest|woods|jungle|trees)\b/.test(t) ? 'a lush ancient forest' :
+    /\b(city|urban|street|downtown)\b/.test(t) ? 'a bustling urban cityscape' :
+    /\b(ocean|sea|beach|coast|shore)\b/.test(t) ? 'a dramatic coastal seascape' :
+    /\b(mountain|peak|summit|alpine|highland)\b/.test(t) ? 'sweeping mountain terrain' :
+    /\b(desert|dunes|arid|sand)\b/.test(t) ? 'an expansive desert landscape' :
+    /\b(space|galaxy|cosmos|nebula|universe|stars)\b/.test(t) ? 'the infinite expanse of deep space' :
+    /\b(interior|room|inside|indoor|home|house)\b/.test(t) ? 'a carefully composed interior space' :
+    /\b(ruins|abandoned|decay|ancient)\b/.test(t) ? 'atmospheric ancient ruins' :
+    /\b(rain|storm|wet|fog|mist)\b/.test(t) ? 'a moody rain-soaked environment' :
+    /\b(snow|winter|ice|frozen|blizzard)\b/.test(t) ? 'a stark frozen winter landscape' :
+    subjectType === 'landscape' ? 'a sweeping natural landscape' :
+    subjectType === 'person' ? 'a complementary environmental setting' :
+    'a carefully considered environment';
+
+  const coreSubject = raw
+    .replace(/\b(a|an|the|photo|picture|image|photograph|shot|of|please|make|create|generate|draw|render|show\s+me)\b/gi, '')
+    .replace(/\s+/g, ' ').trim();
+
+  if (system === 'gpt') {
+    return `${coreSubject}, ${style}, ${lighting}, ${mood} mood, ${palette}, ${shotType}, ${camera}, detailed background, rich texture and depth, highly detailed, sharp focus, 8K resolution`;
+  }
+  if (system === 'nano') {
+    return `A photorealistic ${shotType} of ${coreSubject}, set in ${env}. The scene is illuminated by ${lighting}, creating a ${mood} atmosphere. Captured with a ${camera}, emphasizing rich textures, fine detail and depth. The image should be in a 16:9 cinematic format.`;
+  }
+  return '';
+}
+
+function generatePrompts() {
   const raw = document.getElementById('userPrompt').value.trim();
   if (!raw) return;
   const btn = document.getElementById('generateBtn');
@@ -959,17 +1049,14 @@ async function generatePrompts() {
     document.getElementById('systemBadge').textContent = selectedSystem === 'gpt' ? 'GPT 1.5' : 'Nano Banana';
     card2.style.display = 'none';
   }
-  document.getElementById('enhancedText').innerHTML = '<div class="loading"><div class="spinner"></div> Rebuilding your prompt…</div>';
-  if (selectedSystem === 'both') document.getElementById('enhancedText2').innerHTML = '<div class="loading"><div class="spinner"></div> Rebuilding your prompt…</div>';
   try {
     if (selectedSystem === 'gpt') {
-      document.getElementById('enhancedText').textContent = await callClaude(systemKnowledge.gpt, raw);
+      document.getElementById('enhancedText').textContent = buildPrompt(raw, 'gpt');
     } else if (selectedSystem === 'nano') {
-      document.getElementById('enhancedText').textContent = await callClaude(systemKnowledge.nano, raw);
+      document.getElementById('enhancedText').textContent = buildPrompt(raw, 'nano');
     } else {
-      const [g, n] = await Promise.all([callClaude(systemKnowledge.gpt, raw), callClaude(systemKnowledge.nano, raw)]);
-      document.getElementById('enhancedText').textContent = g;
-      document.getElementById('enhancedText2').textContent = n;
+      document.getElementById('enhancedText').textContent = buildPrompt(raw, 'gpt');
+      document.getElementById('enhancedText2').textContent = buildPrompt(raw, 'nano');
     }
   } catch (err) {
     error.textContent = 'Something went wrong: ' + err.message;
